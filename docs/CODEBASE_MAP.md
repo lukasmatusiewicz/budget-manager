@@ -1,7 +1,7 @@
 # Codebase Map
 
 > **Last Verified:** 2026-12-03  
-> **Branch / Baseline:** `b3cc51f` (`main`)  
+> **Branch / Baseline:** `e2555df` (`main`)  
 > **Scope Note:** This map covers tracked source, test, public asset, configuration, and CI/CD files. Generated, vendor, cache, and secret directories/files (`node_modules/`, `.git/`, `dist/`, `coverage/`, `.env*`) are intentionally omitted (except `.env.example`).
 
 ---
@@ -42,7 +42,7 @@ budget-manager/
     ├── hooks/
     │   ├── useAuth.js (+ .test.js)          # Firebase onAuthStateChanged listener, initial RTDB fetch, logout handler
     │   ├── useFirebaseSync.js (+ .test.js)  # Debounced (300ms) reactive sync of theme, accessibility, welcome & transactions
-    │   └── useUIAffects.js (+ .test.js)     # Applies theme, high-contrast, reduced-motion, font-size & --accent* vars to <html>
+    │   └── useUIEffects.js (+ .test.js)     # Applies theme, high-contrast, reduced-motion, font-size & --accent* vars to <html>
     ├── store/
     │   ├── index.js                         # Redux Toolkit store (transactions, auth, theme, accessibility)
     │   ├── firebaseSync.js (+ .test.js)     # RTDB helpers: syncFromFirebase, saveToFirebase, saveUserDataToFirebase, fetchAllUserData
@@ -102,7 +102,7 @@ budget-manager/
 | **Transactions, Budgets & Recurring State** | `src/store/slices/transactionSlice.js`, `src/constants/categories.js`, `src/views/Transactions/Transactions.jsx`, `src/components/organisms/BudgetLimits/BudgetLimits.jsx`, `src/components/organisms/RecurringSettings/RecurringSettings.jsx` |
 | **UI Views & Atomic Design Components** | `src/views/App/App.jsx`, target view in `src/views/<View>/`, and composed components in `src/components/{atoms,molecules,organisms}/` |
 | **Export & Formatting Utilities** | `src/utils/exportUtils.js`, `src/utils/formatters.js`, `src/views/Transactions/Transactions.jsx` |
-| **Theming, Accessibility & i18n** | `src/hooks/useUIAffects.js`, `src/index.css`, `src/store/slices/themeSlice.js`, `src/store/slices/accessibilitySlice.js`, `src/config/i18n.js`, `src/constants/colors.js` |
+| **Theming, Accessibility & i18n** | `src/hooks/useUIEffects.js`, `src/index.css`, `src/store/slices/themeSlice.js`, `src/store/slices/accessibilitySlice.js`, `src/config/i18n.js`, `src/constants/colors.js` |
 | **Tests & CI/CD** | `vitest.config.js`, `vitest.setup.js`, `eslint.config.js`, `.github/workflows/test.yml`, `.github/workflows/firebase-hosting-merge.yml` |
 | **Hosting & Legal** | `firebase.json`, `database.rules.json`, `.firebaserc`, `src/views/Legal/Legal.jsx` |
 
@@ -117,7 +117,7 @@ budget-manager/
 3. **High-Level Data & Sync Flow:**
    - **Hydration:** `useAuth` subscribes to `onAuthStateChanged(auth)`. On sign-in, it dispatches `login`, calls `fetchAllUserData()` from `src/store/firebaseSync.js`, hydrates `themeSlice`, `accessibilitySlice`, `transactionSlice`, and `hasCompletedWelcome`, then marks `dataLoaded.current = true`.
    - **Reactive Persistence:** `useFirebaseSync` watches `themeMode`, `accentColor`, `accessibility`, `transactions`, `transactionPreferences`, `budgetLimits`, `recurringItems`, and `hasCompletedWelcome`. It skips the initial mount and post-hydration echo, then debounces (`300ms`) atomic multi-path writes to `users/${user.uid}` via `saveUserDataToFirebase`.
-   - **UI/CSS Variable Pipeline:** `useUIAffects` subscribes to `themeSlice` and `accessibilitySlice` and updates `document.documentElement` classes (`light-theme`, `dark-theme`, `high-contrast`, `reduced-motion`, `font-small`/`medium`/`large`) and CSS custom properties (`--accent`, `--accent-bg`, `--accent-border`).
+   - **UI/CSS Variable Pipeline:** `useUIEffects` subscribes to `themeSlice` and `accessibilitySlice` and updates `document.documentElement` classes (`light-theme`, `dark-theme`, `high-contrast`, `reduced-motion`, `font-small`/`medium`/`large`) and CSS custom properties (`--accent`, `--accent-bg`, `--accent-border`).
 4. **Test & CI Roots:**
    - **Unit/Component Tests:** `vitest.config.js` runs `src/**/*.test.{js,jsx}` in `jsdom` with `vitest.setup.js` mocking `react-i18next` and V8 coverage scoped to `src/**/*.{js,jsx}` (excluding tests and `src/main.jsx`).
    - **CI/CD:** `.github/workflows/test.yml` runs on `push`/`pull_request` to `main` (Node 24, lint, coverage, PR coverage comment, build); `.github/workflows/firebase-hosting-merge.yml` runs on push to `main` (Node 24, validates `VITE_FIREBASE_*` env vars, builds `dist/`, deploys to Firebase Hosting).
