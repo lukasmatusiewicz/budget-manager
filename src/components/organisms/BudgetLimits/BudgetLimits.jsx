@@ -1,7 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { selectBudgetLimits, setBudgetLimit, selectTransactionPreferences } from '../../../store/slices/transactionSlice.js';
-import { EXPENSE_CATEGORIES } from '../../../constants/categories.js';
 import { getCurrencySymbol } from '../../../utils/formatters.js';
 import './BudgetLimits.css';
 
@@ -13,7 +12,8 @@ const BudgetLimits = () => {
   const currencySymbol = getCurrencySymbol(currency);
 
   const handleLimitChange = (category, value) => {
-    const limit = parseFloat(value) || 0;
+    const parsed = parseFloat(value);
+    const limit = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
     dispatch(setBudgetLimit({ category, limit }));
   };
 
@@ -27,10 +27,11 @@ const BudgetLimits = () => {
       <div className="limits-grid">
         {categoriesToTrack.map(cat => (
           <div key={cat} className="limit-item">
-            <label className="limit-label">{t(`categories.${cat}`)}</label>
+            <label className="limit-label" htmlFor={`limit-${cat}`}>{t(`categories.${cat}`)}</label>
             <div className="limit-input-wrapper">
               <span className="limit-currency">{currencySymbol}</span>
               <input
+                id={`limit-${cat}`}
                 type="number"
                 className="limit-input"
                 value={limits[cat] || ''}

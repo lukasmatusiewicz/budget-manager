@@ -30,7 +30,7 @@
   gap: 0.5rem;
 }
 
-.categories-filter label {
+.categories-filter .filter-label {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-h);

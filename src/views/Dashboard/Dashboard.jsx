@@ -25,7 +25,7 @@ const Dashboard = ({ isFetching }) => {
   };
 
   return (
-    <main className="dashboard">
+    <div className="dashboard">
       <BudgetWarnings />
       <SummaryGrid 
         balance={data.balance} 
@@ -33,7 +33,7 @@ const Dashboard = ({ isFetching }) => {
         expenses={data.expenses} 
       />
       <RecentActivity transactions={data.recentTransactions} />
-    </main>
+    </div>
   );
 };
 

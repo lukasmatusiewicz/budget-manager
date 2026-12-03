@@ -80,18 +80,22 @@ const TransactionFilters = ({ filters, onFilterChange, onClearFilters }) => {
       </div>
 
       <div className="filters-row categories-filter">
-        <label>{t('common.category')}</label>
+        <span className="filter-label">{t('common.category')}</span>
         <div className="categories-grid">
-          {ALL_CATEGORIES.map(category => (
-            <button
-              key={category}
-              type="button"
-              className={`category-chip ${filters.categories.includes(category) ? 'active' : ''}`}
-              onClick={() => handleCategoryToggle(category)}
-            >
-              {t(`categories.${category}`)}
-            </button>
-          ))}
+          {ALL_CATEGORIES.map(category => {
+            const isSelected = filters.categories.includes(category);
+            return (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={isSelected}
+                className={`category-chip ${isSelected ? 'active' : ''}`}
+                onClick={() => handleCategoryToggle(category)}
+              >
+                {t(`categories.${category}`)}
+              </button>
+            );
+          })}
         </div>
       </div>
 

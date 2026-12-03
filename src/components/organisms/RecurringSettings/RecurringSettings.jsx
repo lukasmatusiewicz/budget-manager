@@ -21,15 +21,21 @@ const RecurringSettings = () => {
   const [newSub, setNewSub] = useState({ name: '', amount: '', frequency: 'monthly' });
 
   const handleMonthlyChange = (field, value) => {
-    dispatch(setRecurringItems({ [field]: parseFloat(value) || 0 }));
+    const parsed = parseFloat(value);
+    const safeValue = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+    dispatch(setRecurringItems({ [field]: safeValue }));
   };
 
   const handleAddSub = () => {
-    if (!newSub.name || !newSub.amount) return;
+    const trimmedName = newSub.name.trim();
+    const parsedAmount = parseFloat(newSub.amount);
+    if (!trimmedName || !Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
+
     dispatch(addSubscription({
       ...newSub,
+      name: trimmedName,
       id: Date.now(),
-      amount: parseFloat(newSub.amount)
+      amount: parsedAmount
     }));
     setNewSub({ name: '', amount: '', frequency: 'monthly' });
   };
@@ -41,29 +47,33 @@ const RecurringSettings = () => {
 
       <div className="recurring-grid">
         <div className="recurring-field">
-          <label className="limit-label">{t('settings.monthly_salary')}</label>
+          <label className="limit-label" htmlFor="recurring-salary">{t('settings.monthly_salary')}</label>
           <div className="limit-input-wrapper">
             <span className="limit-currency">{currencySymbol}</span>
             <input
+              id="recurring-salary"
               type="number"
               className="limit-input"
               value={recurring.salary || ''}
               onChange={(e) => handleMonthlyChange('salary', e.target.value)}
               placeholder="0"
+              min="0"
             />
           </div>
         </div>
 
         <div className="recurring-field">
-          <label className="limit-label">{t('settings.monthly_rent')}</label>
+          <label className="limit-label" htmlFor="recurring-rent">{t('settings.monthly_rent')}</label>
           <div className="limit-input-wrapper">
             <span className="limit-currency">{currencySymbol}</span>
             <input
+              id="recurring-rent"
               type="number"
               className="limit-input"
               value={recurring.rent || ''}
               onChange={(e) => handleMonthlyChange('rent', e.target.value)}
               placeholder="0"
+              min="0"
             />
           </div>
         </div>
@@ -74,24 +84,29 @@ const RecurringSettings = () => {
         <div className="subscription-form">
           <input
             type="text"
+            aria-label={t('settings.sub_name')}
             placeholder={t('settings.sub_name')}
             value={newSub.name}
             onChange={(e) => setNewSub({ ...newSub, name: e.target.value })}
           />
           <input
             type="number"
+            aria-label={t('common.amount')}
             placeholder={t('common.amount')}
             value={newSub.amount}
             onChange={(e) => setNewSub({ ...newSub, amount: e.target.value })}
+            min="0"
+            step="0.01"
           />
           <select
+            aria-label={t('settings.frequency') || 'Frequency'}
             value={newSub.frequency}
             onChange={(e) => setNewSub({ ...newSub, frequency: e.target.value })}
           >
             <option value="weekly">{t('settings.weekly')}</option>
             <option value="monthly">{t('settings.monthly')}</option>
           </select>
-          <button className="add-sub-btn" onClick={handleAddSub}>{t('common.save')}</button>
+          <button type="button" className="add-sub-btn" onClick={handleAddSub}>{t('common.save')}</button>
         </div>
 
         <div className="subscription-list">
@@ -100,10 +115,12 @@ const RecurringSettings = () => {
               <div className="subscription-info">
                 <span className="subscription-name">{sub.name}</span>
                 <span className="subscription-frequency">{t(`settings.${sub.frequency}`)}</span>
-                <span className="subscription-cost">-{currencySymbol}{sub.amount.toFixed(2)}</span>
+                <span className="subscription-cost">-{currencySymbol}{Number(sub.amount || 0).toFixed(2)}</span>
               </div>
               <button 
+                type="button"
                 className="remove-sub"
+                aria-label={`${t('common.delete')} ${sub.name}`}
                 onClick={() => dispatch(removeSubscription(sub.id))}
               >
                 ✕

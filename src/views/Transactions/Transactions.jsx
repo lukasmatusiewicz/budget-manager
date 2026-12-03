@@ -42,25 +42,30 @@ const Transactions = () => {
   };
 
   const filteredTransactions = useMemo(() => {
+    const searchQuery = filters.search.toLowerCase();
+    const minAmt = filters.minAmount !== '' ? parseFloat(filters.minAmount) : NaN;
+    const maxAmt = filters.maxAmount !== '' ? parseFloat(filters.maxAmount) : NaN;
+
     return transactions.filter(item => {
       // Search filter
-      if (filters.search && !item.description.toLowerCase().includes(filters.search.toLowerCase())) {
+      if (searchQuery && !(item.description || '').toLowerCase().includes(searchQuery)) {
         return false;
       }
 
       // Date range filter
-      if (filters.dateStart && item.date < filters.dateStart) {
+      const itemDate = item.date || '';
+      if (filters.dateStart && itemDate < filters.dateStart) {
         return false;
       }
-      if (filters.dateEnd && item.date > filters.dateEnd) {
+      if (filters.dateEnd && itemDate > filters.dateEnd) {
         return false;
       }
 
       // Amount range filter
-      if (filters.minAmount && item.amount < parseFloat(filters.minAmount)) {
+      if (Number.isFinite(minAmt) && item.amount < minAmt) {
         return false;
       }
-      if (filters.maxAmount && item.amount > parseFloat(filters.maxAmount)) {
+      if (Number.isFinite(maxAmt) && item.amount > maxAmt) {
         return false;
       }
 
@@ -93,6 +98,7 @@ const Transactions = () => {
               variant="outline" 
               onClick={() => exportTransactionsToCSV(filteredTransactions)}
               className="export-btn"
+              disabled={filteredTransactions.length === 0}
             >
               {t('transactions.export_csv')}
             </Button>
@@ -100,6 +106,7 @@ const Transactions = () => {
               variant="outline" 
               onClick={() => exportTransactionsToJSON(filteredTransactions)}
               className="export-btn"
+              disabled={filteredTransactions.length === 0}
             >
               {t('transactions.export_json')}
             </Button>
