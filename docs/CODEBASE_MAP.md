@@ -1,8 +1,8 @@
 # Codebase Map
 
-> **Last Verified:** 2026-11-21  
-> **Base Commit:** `2479571` (`main`)  
-> **Scope Note:** This map covers tracked source, test, public asset, configuration, and CI/CD files. Generated, vendor, cache, and secret directories/files (`node_modules/`, `.git/`, `dist/`, `coverage/`, `.env*`) are intentionally omitted.
+> **Last Verified:** 2026-12-03  
+> **Branch / Baseline:** `b3cc51f` (`main`)  
+> **Scope Note:** This map covers tracked source, test, public asset, configuration, and CI/CD files. Generated, vendor, cache, and secret directories/files (`node_modules/`, `.git/`, `dist/`, `coverage/`, `.env*`) are intentionally omitted (except `.env.example`).
 
 ---
 
@@ -10,6 +10,7 @@
 
 ```text
 budget-manager/
+├── .env.example                             # Placeholder template for required VITE_FIREBASE_* env vars (no secrets)
 ├── .firebaserc                              # Default Firebase project alias (budget-manager-e11d2)
 ├── .gitignore                               # Ignores node_modules/, dist/, coverage/, .env*, .firebase/, IDE/agent dirs
 ├── database.rules.json                      # Firebase RTDB security & validation rules (per-user auth.uid isolation)
@@ -20,11 +21,11 @@ budget-manager/
 ├── package-lock.json                        # Locked dependency tree
 ├── README.md                                # Project overview, features, tech stack, and local setup guide
 ├── vite.config.js                           # Vite bundler configuration (@vitejs/plugin-react)
-├── vitest.config.js                         # Vitest runner config (jsdom, vitest.setup.js, V8 coverage)
+├── vitest.config.js                         # Vitest runner config (jsdom, vitest.setup.js, V8 coverage on src/**/*.{js,jsx})
 ├── vitest.setup.js                          # Global test setup (@testing-library/jest-dom, react-i18next mock)
 ├── .github/workflows/
-│   ├── test.yml                             # PR CI (main): npm ci, lint, test:coverage, PR coverage comment, build
-│   └── firebase-hosting-merge.yml           # CD (push to main): builds dist/ and deploys to Firebase Hosting live channel
+│   ├── test.yml                             # CI (push/PR to main, Node 24, 10m timeout): lint, test:coverage, PR report, build
+│   └── firebase-hosting-merge.yml           # CD (push to main, Node 24, 10m timeout): validates VITE_FIREBASE_*, builds & deploys live
 ├── public/
 │   ├── favicon.svg                          # Application favicon
 │   ├── icons.svg                            # SVG icon sprite sheet consumed by Icon atom
@@ -40,11 +41,11 @@ budget-manager/
     │   └── colors.js                        # CATEGORY_COLORS, LIGHT_CHART_COLORS, DARK_CHART_COLORS palettes
     ├── hooks/
     │   ├── useAuth.js (+ .test.js)          # Firebase onAuthStateChanged listener, initial RTDB fetch, logout handler
-    │   ├── useFirebaseSync.js (+ .test.js)  # Reactive effect syncing theme, accessibility, welcome & transactions to RTDB
+    │   ├── useFirebaseSync.js (+ .test.js)  # Debounced (300ms) reactive sync of theme, accessibility, welcome & transactions
     │   └── useUIAffects.js (+ .test.js)     # Applies theme, high-contrast, reduced-motion, font-size & --accent* vars to <html>
     ├── store/
     │   ├── index.js                         # Redux Toolkit store (transactions, auth, theme, accessibility)
-    │   ├── firebaseSync.js (+ .test.js)     # RTDB helpers: syncFromFirebase, saveToFirebase, fetchAllUserData
+    │   ├── firebaseSync.js (+ .test.js)     # RTDB helpers: syncFromFirebase, saveToFirebase, saveUserDataToFirebase, fetchAllUserData
     │   └── slices/
     │       ├── accessibilitySlice.js (+ .test.js) # highContrast, reducedMotion, fontSize state & actions
     │       ├── authSlice.js (+ .test.js)          # Auth state, localStorage user persistence, hasCompletedWelcome
@@ -54,7 +55,7 @@ budget-manager/
     │   ├── exportUtils.js (+ .test.js)      # downloadFile, convertToCSV, exportTransactionsToCSV/JSON
     │   └── formatters.js (+ .test.js)       # getCurrencySymbol, formatCurrency (USD, EUR, GBP, JPY, PLN)
     ├── views/                               # Page-level routes (no .test.jsx files in src/views/)
-    │   ├── App/ (App.jsx, App.css)          # Root layout, MotionConfig, Routes, auth & onboarding guards
+    │   ├── App/ (App.jsx, App.css)          # Root layout, MotionConfig, Routes (incl. * fallback), auth & onboarding guards
     │   ├── Dashboard/ (Dashboard.jsx, .css) # Balance/income/expense summary, budget warnings, recent activity, skeleton
     │   ├── Legal/ (Legal.jsx, .css)         # Public Impressum and AGB/terms page (/legal)
     │   ├── Login/ (Login.jsx, .css)         # Login/registration container wrapping LoginForm
@@ -112,20 +113,20 @@ budget-manager/
 1. **Application Boot Chain:**
    `index.html` (`<div id="root">`) -> `src/main.jsx` (mounts React 19 `StrictMode`, Redux `<Provider store={store}>`, `<BrowserRouter>`, Roboto `@fontsource` weights, `src/index.css`, and `src/config/i18n.js`) -> `src/views/App/App.jsx`.
 2. **Routing & Layout (`src/views/App/App.jsx`):**
-   Wraps the app in Framer Motion's `<MotionConfig reducedMotion={...}>`, renders persistent `AppHeader`, conditional `NavBar` (when authenticated and onboarding complete), `<AnimatePresence>` route transitions (`/login`, `/welcome`, `/`, `/transactions`, `/reports`, `/settings`, `/legal`), and `AppFooter`.
+   Wraps the app in Framer Motion's `<MotionConfig reducedMotion={...}>`, renders persistent `AppHeader`, conditional `NavBar` (when authenticated and onboarding complete), `<AnimatePresence>` route transitions (`/login`, `/welcome`, `/`, `/transactions`, `/reports`, `/settings`, `/legal`, plus catch-all `*` redirect), and `AppFooter`.
 3. **High-Level Data & Sync Flow:**
    - **Hydration:** `useAuth` subscribes to `onAuthStateChanged(auth)`. On sign-in, it dispatches `login`, calls `fetchAllUserData()` from `src/store/firebaseSync.js`, hydrates `themeSlice`, `accessibilitySlice`, `transactionSlice`, and `hasCompletedWelcome`, then marks `dataLoaded.current = true`.
-   - **Reactive Persistence:** `useFirebaseSync` watches `themeMode`, `accessibility`, `transactions`, `transactionPreferences`, `budgetLimits`, `recurringItems`, and `hasCompletedWelcome`. After initial mount and once `dataLoaded.current` is `true`, it writes updates back to `users/${user.uid}/*` via `saveToFirebase`.
+   - **Reactive Persistence:** `useFirebaseSync` watches `themeMode`, `accentColor`, `accessibility`, `transactions`, `transactionPreferences`, `budgetLimits`, `recurringItems`, and `hasCompletedWelcome`. It skips the initial mount and post-hydration echo, then debounces (`300ms`) atomic multi-path writes to `users/${user.uid}` via `saveUserDataToFirebase`.
    - **UI/CSS Variable Pipeline:** `useUIAffects` subscribes to `themeSlice` and `accessibilitySlice` and updates `document.documentElement` classes (`light-theme`, `dark-theme`, `high-contrast`, `reduced-motion`, `font-small`/`medium`/`large`) and CSS custom properties (`--accent`, `--accent-bg`, `--accent-border`).
 4. **Test & CI Roots:**
-   - **Unit/Component Tests:** `vitest.config.js` runs `src/**/*.test.{js,jsx}` in `jsdom` with `vitest.setup.js` mocking `react-i18next`.
-   - **CI/CD:** `.github/workflows/test.yml` gates PRs to `main` (lint, coverage, build); `.github/workflows/firebase-hosting-merge.yml` deploys `dist/` on merge to `main`.
+   - **Unit/Component Tests:** `vitest.config.js` runs `src/**/*.test.{js,jsx}` in `jsdom` with `vitest.setup.js` mocking `react-i18next` and V8 coverage scoped to `src/**/*.{js,jsx}` (excluding tests and `src/main.jsx`).
+   - **CI/CD:** `.github/workflows/test.yml` runs on `push`/`pull_request` to `main` (Node 24, lint, coverage, PR coverage comment, build); `.github/workflows/firebase-hosting-merge.yml` runs on push to `main` (Node 24, validates `VITE_FIREBASE_*` env vars, builds `dist/`, deploys to Firebase Hosting).
 
 ---
 
 ## 4. Restricted, Isolated & Sensitive Zones
 
-- **`.env*` & Runtime Secrets:** Never read, commit, or log `.env` or `.env.*` files. Firebase credentials are injected via `VITE_FIREBASE_*` environment variables at build time (`src/config/firebase.js`).
+- **`.env*` & Runtime Secrets:** Never read, commit, or log `.env` or `.env.*` files (use `.env.example` as the committed placeholder template). Firebase credentials are injected via `VITE_FIREBASE_*` environment variables at build time (`src/config/firebase.js`).
 - **`.github/workflows/` Secrets:** `test.yml` and `firebase-hosting-merge.yml` reference `secrets.VITE_FIREBASE_*`, `secrets.GITHUB_TOKEN`, and `secrets.FIREBASE_SERVICE_ACCOUNT_BUDGET_MANAGER_E11D2`. Do not hardcode secrets or alter deployment targets without explicit approval.
 - **`package-lock.json`:** Lockfile managed by npm; do not hand-edit.
 - **`firebase.json`, `database.rules.json` & `.firebaserc`:** Control live hosting target (`budget-manager-e11d2`), SPA routing rewrites, and RTDB per-user security rules; treat changes as production-impacting.

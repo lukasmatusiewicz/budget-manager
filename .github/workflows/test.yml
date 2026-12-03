@@ -1,12 +1,19 @@
 name: Tests and Linting
 on:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     name: Run tests and linting
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pull-requests: write
       contents: read
@@ -33,12 +40,9 @@ jobs:
         run: npm run lint
       - name: Run tests with coverage report
         run: npm run test:coverage
-      - name: Debug - List coverage directory
-        if: always()
-        run: ls -R coverage || echo "Coverage directory not found"
       - name: Vitest Coverage Report
         uses: davelosert/vitest-coverage-report-action@v2
-        if: always()
+        if: github.event_name == 'pull_request' && always()
         with:
           json-summary-path: './coverage/coverage-summary.json'
           json-final-path: './coverage/coverage-final.json'
