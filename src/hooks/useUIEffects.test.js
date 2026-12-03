@@ -1,13 +1,13 @@
 import { renderHook } from '@testing-library/react';
 import { vi } from 'vitest';
-import { useUIAffects } from './useUIAffects.js';
+import { useUIEffects } from './useUIEffects.js';
 import { useSelector } from 'react-redux';
 
 vi.mock('react-redux', () => ({
   useSelector: vi.fn(),
 }));
 
-describe('useUIAffects', () => {
+describe('useUIEffects', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     document.documentElement.className = '';
@@ -20,7 +20,7 @@ describe('useUIAffects', () => {
       return null;
     });
 
-    renderHook(() => useUIAffects());
+    renderHook(() => useUIEffects());
 
     expect(document.documentElement.classList.contains('dark-theme')).toBe(true);
     expect(document.documentElement.classList.contains('light-theme')).toBe(false);
@@ -37,7 +37,7 @@ describe('useUIAffects', () => {
       return null;
     });
 
-    renderHook(() => useUIAffects());
+    renderHook(() => useUIEffects());
 
     expect(document.documentElement.classList.contains('high-contrast')).toBe(true);
     expect(document.documentElement.classList.contains('reduced-motion')).toBe(true);

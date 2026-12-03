@@ -15,7 +15,7 @@ import Legal from '../../views/Legal/Legal.jsx';
 import AnimatedView from '../../components/atoms/AnimatedView/AnimatedView.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useFirebaseSync } from '../../hooks/useFirebaseSync.js';
-import { useUIAffects } from '../../hooks/useUIAffects.js';
+import { useUIEffects } from '../../hooks/useUIEffects.js';
 import { selectAccessibility } from '../../store/slices/accessibilitySlice.js';
 import './App.css';
 
@@ -35,7 +35,7 @@ function App() {
   } = useAuth();
   
   useFirebaseSync(isAuthenticated, hasCompletedWelcome, dataLoaded);
-  useUIAffects();
+  useUIEffects();
 
   const showNav = isAuthenticated && hasCompletedWelcome;
 

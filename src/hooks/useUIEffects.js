@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { selectThemeMode, selectAccentColor } from '../store/slices/themeSlice.js';
 import { selectAccessibility } from '../store/slices/accessibilitySlice.js';
 
-export const useUIAffects = () => {
+export const useUIEffects = () => {
   const themeMode = useSelector(selectThemeMode);
   const accentColor = useSelector(selectAccentColor);
   const accessibility = useSelector(selectAccessibility);
