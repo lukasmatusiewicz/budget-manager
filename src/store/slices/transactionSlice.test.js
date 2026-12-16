@@ -7,8 +7,15 @@ import reducer, {
   clearTransactions,
   setAllData,
   setPreferences,
+  setBudgetLimit,
+  setRecurringItems,
+  addSubscription,
+  removeSubscription,
   selectTotals,
-  selectBalance
+  selectBalance,
+  selectMonthlyCategorySpending,
+  selectMonthlyHistory,
+  selectTopMerchants
 } from './transactionSlice.js';
 import { logout } from './authSlice.js';
 
@@ -79,6 +86,27 @@ describe('transactionSlice', () => {
     expect(actual.preferences.currency).toBe('PLN');
   });
 
+  it('should handle setBudgetLimit', () => {
+    const actual = reducer(initialState, setBudgetLimit({ category: 'Food', limit: 400 }));
+    expect(actual.budgetLimits.Food).toBe(400);
+  });
+
+  it('should handle setRecurringItems', () => {
+    const actual = reducer(initialState, setRecurringItems({ salary: 3500, rent: 1200 }));
+    expect(actual.recurringItems.salary).toBe(3500);
+    expect(actual.recurringItems.rent).toBe(1200);
+    expect(actual.recurringItems.subscriptions).toEqual([]);
+  });
+
+  it('should handle addSubscription and removeSubscription', () => {
+    const sub = { id: 10, name: 'Streaming', amount: 12, frequency: 'monthly' };
+    const added = reducer(initialState, addSubscription(sub));
+    expect(added.recurringItems.subscriptions).toEqual([sub]);
+
+    const removed = reducer(added, removeSubscription(10));
+    expect(removed.recurringItems.subscriptions).toEqual([]);
+  });
+
   it('should safely hydrate partial RTDB payloads in setAllData', () => {
     const partial = {
       preferences: { currency: 'PLN' },
@@ -143,6 +171,79 @@ describe('transactionSlice', () => {
     it('selectBalance should calculate balance', () => {
       const balance = selectBalance(state);
       expect(balance).toBe(500);
+    });
+
+    it('selectTotals should include recurring salary, rent, weekly and monthly subscriptions', () => {
+      const recurringState = {
+        transactions: {
+          items: [{ type: 'income', amount: 200 }],
+          recurringItems: {
+            salary: 3000,
+            rent: 1000,
+            subscriptions: [
+              { id: 1, amount: 25, frequency: 'weekly' },
+              { id: 2, amount: 15, frequency: 'monthly' },
+            ],
+          },
+        },
+      };
+      expect(selectTotals(recurringState)).toEqual({ income: 3200, expenses: 1115 });
+    });
+
+    it('selectMonthlyCategorySpending should sum current-month expenses by category', () => {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const currentMonthDate = `${yyyy}-${mm}-15`;
+      const prevYearDate = `${yyyy - 1}-${mm}-15`;
+
+      const monthlyState = {
+        transactions: {
+          items: [
+            { type: 'expense', category: 'Food', amount: 40, date: currentMonthDate },
+            { type: 'expense', category: 'Food', amount: 60, date: currentMonthDate },
+            { type: 'income', category: 'Salary', amount: 500, date: currentMonthDate },
+            { type: 'expense', category: 'Food', amount: 999, date: prevYearDate },
+          ],
+        },
+      };
+
+      expect(selectMonthlyCategorySpending(monthlyState)).toEqual({ Food: 100 });
+      expect(selectMonthlyCategorySpending({ transactions: { items: [] } })).toEqual({});
+    });
+
+    it('selectMonthlyHistory should aggregate and sort months chronologically', () => {
+      const historyState = {
+        transactions: {
+          items: [
+            { type: 'expense', category: 'Food', amount: 80, date: '2026-03-05' },
+            { type: 'income', category: 'Salary', amount: 2000, date: '2026-01-10' },
+            { type: 'expense', category: 'Rent', amount: 900, date: '2026-01-12' },
+          ],
+        },
+      };
+
+      expect(selectMonthlyHistory(historyState)).toEqual([
+        { month: '2026-01', income: 2000, expenses: 900, categories: { Rent: 900 } },
+        { month: '2026-03', income: 0, expenses: 80, categories: { Food: 80 } },
+      ]);
+      expect(selectMonthlyHistory({ transactions: { items: [] } })).toEqual([]);
+    });
+
+    it('selectTopMerchants should rank top 10 expense merchants and default missing descriptions to Unknown', () => {
+      const manyExpenses = Array.from({ length: 11 }, (_, idx) => ({
+        type: 'expense',
+        description: `Merchant ${idx + 1}`,
+        amount: (idx + 1) * 10,
+      }));
+      manyExpenses.push({ type: 'expense', description: '', amount: 500 });
+      manyExpenses.push({ type: 'income', description: 'Employer', amount: 9999 });
+
+      const top = selectTopMerchants({ transactions: { items: manyExpenses } });
+      expect(top).toHaveLength(10);
+      expect(top[0]).toEqual({ name: 'Unknown', value: 500 });
+      expect(top[1]).toEqual({ name: 'Merchant 11', value: 110 });
+      expect(selectTopMerchants({ transactions: { items: [] } })).toEqual([]);
     });
   });
 });
