@@ -8,8 +8,8 @@ const Legal = () => {
     <div className="legal-container">
       <section id="impressum" className="legal-section">
         <h1>{t('legal.impressum_title')}</h1>
-        <p><strong>{t('legal.name')}:</strong> Lukas Matusiewicz</p>
-        <p><strong>{t('legal.email')}:</strong> <a href="mailto:matusiewiczlukas@gmail.com">matusiewiczlukas@gmail.com</a></p>
+        <p><strong>{t('legal.name')}:</strong> Portfolio Demo Maintainer</p>
+        <p><strong>{t('legal.email')}:</strong> <a href="mailto:demo@example.com">demo@example.com</a></p>
         <p>{t('legal.impressum_disclaimer')}</p>
       </section>
 
