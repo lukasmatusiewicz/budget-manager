@@ -1,7 +1,7 @@
 # Codebase Map
 
 > **Last Verified:** 2026-12-16  
-> **Branch / Baseline:** `6a735ce` (`main`)  
+> **Branch / Baseline:** `0f3628c` (`main`)  
 > **Scope Note:** This map covers tracked source, test, public asset, configuration, and CI/CD files. Generated, vendor, cache, and secret directories/files (`node_modules/`, `.git/`, `dist/`, `coverage/`, `.env*`) are intentionally omitted (except `.env.example`).
 
 ---
@@ -45,7 +45,7 @@ budget-manager/
     │   └── useUIEffects.js (+ .test.js)     # Applies theme, high-contrast, reduced-motion, font-size & --accent* vars to <html>
     ├── store/
     │   ├── index.js                         # Redux Toolkit store (transactions, auth, theme, accessibility)
-    │   ├── firebaseSync.js (+ .test.js)     # RTDB helpers: syncFromFirebase, saveToFirebase, saveUserDataToFirebase, fetchAllUserData
+    │   ├── firebaseSync.js (+ .test.js)     # RTDB helpers: syncFromFirebase, saveToFirebase, saveUserDataToFirebase, fetchAllUserData, deleteUserDataFromFirebase
     │   └── slices/
     │       ├── accessibilitySlice.js (+ .test.js) # highContrast, reducedMotion, fontSize state & actions
     │       ├── authSlice.js (+ .test.js)          # Auth state, localStorage user persistence, hasCompletedWelcome
@@ -130,4 +130,5 @@ budget-manager/
 - **`.github/workflows/` Secrets:** `test.yml` and `firebase-hosting-merge.yml` reference `secrets.VITE_FIREBASE_*`, `secrets.GITHUB_TOKEN`, and `secrets.FIREBASE_SERVICE_ACCOUNT_BUDGET_MANAGER_E11D2`. Do not hardcode secrets or alter deployment targets without explicit approval.
 - **`package-lock.json`:** Lockfile managed by npm; do not hand-edit.
 - **`firebase.json`, `database.rules.json` & `.firebaserc`:** Control live hosting target (`budget-manager-e11d2`), SPA routing rewrites, and RTDB per-user security rules; treat changes as production-impacting.
-- **`src/views/Legal/Legal.jsx`:** Contains legal Impressum/AGB contact details and disclaimers; do not alter legal copy or personal contact information unless explicitly requested.
+- **`src/views/Legal/Legal.jsx`:** Contains demo Impressum/AGB placeholders (`Portfolio Demo Maintainer`, `demo@example.com`) and disclaimers; do not alter legal copy unless explicitly requested.
+- **`src/components/organisms/DangerZone/DangerZone.jsx`:** Handles transaction history clearing and permanent account + RTDB `users/$uid` deletion (requires password re-authentication before RTDB removal and `deleteUser`).
