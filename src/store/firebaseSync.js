@@ -1,4 +1,4 @@
-import { ref, onValue, set, get, update } from 'firebase/database';
+import { ref, onValue, set, get, update, remove } from 'firebase/database';
 import { db, auth } from '../config/firebase.js';
 
 /**
@@ -57,4 +57,15 @@ export const fetchAllUserData = async () => {
   const dbRef = ref(db, `users/${user.uid}`);
   const snapshot = await get(dbRef);
   return snapshot.val();
+};
+
+/**
+ * Deletes all stored RTDB data for the currently authenticated user.
+ */
+export const deleteUserDataFromFirebase = async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const dbRef = ref(db, `users/${user.uid}`);
+  await remove(dbRef);
 };

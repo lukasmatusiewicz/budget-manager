@@ -1,6 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { syncFromFirebase, saveToFirebase, saveUserDataToFirebase, fetchAllUserData } from './firebaseSync.js';
-import { ref, onValue, set, get, update } from 'firebase/database';
+import {
+  syncFromFirebase,
+  saveToFirebase,
+  saveUserDataToFirebase,
+  fetchAllUserData,
+  deleteUserDataFromFirebase,
+} from './firebaseSync.js';
+import { ref, onValue, set, get, update, remove } from 'firebase/database';
 import { auth } from '../config/firebase.js';
 
 vi.mock('firebase/database', () => ({
@@ -9,6 +15,7 @@ vi.mock('firebase/database', () => ({
   set: vi.fn(),
   get: vi.fn(),
   update: vi.fn(),
+  remove: vi.fn(),
 }));
 
 vi.mock('../config/firebase.js', () => ({
@@ -54,6 +61,12 @@ describe('firebaseSync', () => {
     expect(result).toEqual({ theme: 'dark' });
   });
 
+  it('deleteUserDataFromFirebase should call remove if user is logged in', async () => {
+    await deleteUserDataFromFirebase();
+    expect(ref).toHaveBeenCalledWith(expect.anything(), 'users/user123');
+    expect(remove).toHaveBeenCalled();
+  });
+
   it('functions should return null/void if no user', async () => {
     auth.currentUser = null;
     
@@ -67,6 +80,9 @@ describe('firebaseSync', () => {
     
     const result = await fetchAllUserData();
     expect(result).toBeNull();
+
+    await deleteUserDataFromFirebase();
+    expect(remove).not.toHaveBeenCalled();
     
     // Restore user for other tests
     auth.currentUser = { uid: 'user123' };
