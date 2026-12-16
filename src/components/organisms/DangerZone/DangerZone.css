@@ -13,6 +13,12 @@
   color: #ff4b4b;
 }
 
+.danger-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .danger-action {
   display: flex;
   flex-direction: column;
@@ -44,6 +50,47 @@
 
 .danger-btn:hover {
   background-color: rgba(255, 75, 75, 0.1) !important;
+}
+
+.delete-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: left;
+}
+
+.delete-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.delete-account-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.delete-account-field input {
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  font-size: 0.95rem;
+}
+
+.danger-error {
+  margin: 0;
+  color: #ff4b4b;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.danger-confirm-btn {
+  background-color: #ff4b4b !important;
+  border-color: #ff4b4b !important;
+  color: #fff !important;
 }
 
 @media (max-width: 600px) {
