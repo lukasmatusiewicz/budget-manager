@@ -1,7 +1,7 @@
 # Codebase Map
 
-> **Last Verified:** 2026-12-03  
-> **Branch / Baseline:** `e2555df` (`main`)  
+> **Last Verified:** 2026-12-16  
+> **Branch / Baseline:** `6a735ce` (`main`)  
 > **Scope Note:** This map covers tracked source, test, public asset, configuration, and CI/CD files. Generated, vendor, cache, and secret directories/files (`node_modules/`, `.git/`, `dist/`, `coverage/`, `.env*`) are intentionally omitted (except `.env.example`).
 
 ---
@@ -54,43 +54,43 @@ budget-manager/
     ├── utils/
     │   ├── exportUtils.js (+ .test.js)      # downloadFile, convertToCSV, exportTransactionsToCSV/JSON
     │   └── formatters.js (+ .test.js)       # getCurrencySymbol, formatCurrency (USD, EUR, GBP, JPY, PLN)
-    ├── views/                               # Page-level routes (no .test.jsx files in src/views/)
-    │   ├── App/ (App.jsx, App.css)          # Root layout, MotionConfig, Routes (incl. * fallback), auth & onboarding guards
-    │   ├── Dashboard/ (Dashboard.jsx, .css) # Balance/income/expense summary, budget warnings, recent activity, skeleton
-    │   ├── Legal/ (Legal.jsx, .css)         # Public Impressum and AGB/terms page (/legal)
-    │   ├── Login/ (Login.jsx, .css)         # Login/registration container wrapping LoginForm
-    │   ├── Reports/ (Reports.jsx, .css)     # Recharts analytics grid (structure, daily/monthly trends, stats, merchants)
-    │   ├── Settings/ (Settings.jsx)         # Composes profile, theme, language, preferences, limits, recurring & danger zone
-    │   ├── Transactions/ (Transactions.jsx, .css) # TransactionForm, TransactionFilters, CSV/JSON export, animated list
-    │   └── Welcome/ (Welcome.jsx, .css)     # First-time onboarding view dispatching completeWelcome
+    ├── views/                               # Page-level routes (all 8 views have .test.jsx coverage)
+    │   ├── App/ (App.jsx, .css, .test.jsx)  # Root layout, MotionConfig, Routes (incl. * fallback), auth & onboarding guards
+    │   ├── Dashboard/ (+ .css, .test.jsx)   # Balance/income/expense summary, budget warnings, recent activity, skeleton
+    │   ├── Legal/ (+ .css, .test.jsx)       # Public Impressum and AGB/terms page (/legal)
+    │   ├── Login/ (+ .css, .test.jsx)       # Login/registration container wrapping LoginForm
+    │   ├── Reports/ (+ .css, .test.jsx)     # Recharts analytics grid (structure, daily/monthly trends, stats, merchants)
+    │   ├── Settings/ (+ .test.jsx)          # Composes profile, theme, language, preferences, limits, recurring & danger zone
+    │   ├── Transactions/ (+ .css, .test.jsx)# TransactionForm, TransactionFilters, CSV/JSON export, animated list
+    │   └── Welcome/ (+ .css, .test.jsx)     # First-time onboarding view dispatching completeWelcome
     └── components/                          # Atomic Design UI components (each folder has .jsx and usually .css)
-        ├── atoms/
-        │   ├── AnimatedView/                # Framer Motion page transition wrapper (no test)
+        ├── atoms/                           # All 5 atoms have .test.jsx coverage
+        │   ├── AnimatedView/ (+ .test.jsx)  # Framer Motion page transition wrapper
         │   ├── Button/ (+ .test.jsx)        # Reusable button component
         │   ├── Icon/ (+ .test.jsx, no .css) # SVG sprite <use> wrapper for public/icons.svg
         │   ├── Modal/ (+ .test.jsx)         # Accessible modal dialog
-        │   └── Skeleton/                    # Loading skeleton placeholder (no test)
+        │   └── Skeleton/ (+ .test.jsx)      # Loading skeleton placeholder
         ├── molecules/                       # All 4 molecules have .test.jsx coverage
         │   ├── FormField/ (+ .test.jsx)     # Labeled form input/select wrapper
         │   ├── SummaryCard/ (+ .test.jsx)   # Metric display card used in SummaryGrid
         │   ├── TransactionItem/ (+ .test.jsx) # Single transaction row with category/date/delete actions
         │   └── TypeSelector/ (+ .test.jsx)  # Income vs. expense toggle control
-        └── organisms/
-            ├── Tested (.test.jsx present):  # 16 organisms:
-            │   AccessibilitySettings, AppHeader, CategoryComparison, CategoryStructure,
-            │   DailyStats, DangerZone, LanguageSettings, LoginForm, NavBar,
-            │   ProfileSettings, QuickStatsTable, RecentActivity, SummaryGrid,
-            │   ThemeSettings, TransactionForm, TransactionPreferences
-            └── Untested (no .test.jsx):     # 10 organisms:
-                AppFooter, BudgetLimits, BudgetWarnings, DashboardSkeleton,
-                IncomeVsExpense, MonthlySpendingTrends, RecurringSettings,
-                SavingsRateChart, TopMerchants, TransactionFilters
+        └── organisms/                       # All 26 organisms have .test.jsx coverage:
+            AccessibilitySettings, AppFooter, AppHeader, BudgetLimits, BudgetWarnings,
+            CategoryComparison, CategoryStructure, DailyStats, DangerZone,
+            DashboardSkeleton, IncomeVsExpense, LanguageSettings, LoginForm,
+            MonthlySpendingTrends, NavBar, ProfileSettings, QuickStatsTable,
+            RecentActivity, RecurringSettings, SavingsRateChart, SummaryGrid,
+            ThemeSettings, TopMerchants, TransactionFilters, TransactionForm,
+            TransactionPreferences
 ```
 
-**Test Coverage Gaps (Factual):**
-- `src/views/` (0/8 views have `.test.jsx` files).
-- `src/components/atoms/` (2/5 untested: `AnimatedView`, `Skeleton`).
-- `src/components/organisms/` (10/26 untested: `AppFooter`, `BudgetLimits`, `BudgetWarnings`, `DashboardSkeleton`, `IncomeVsExpense`, `MonthlySpendingTrends`, `RecurringSettings`, `SavingsRateChart`, `TopMerchants`, `TransactionFilters`).
+**Test Coverage Status (Factual):**
+- `src/views/`: 8/8 views have `.test.jsx` coverage.
+- `src/components/atoms/`: 5/5 atoms have `.test.jsx` coverage.
+- `src/components/molecules/`: 4/4 molecules have `.test.jsx` coverage.
+- `src/components/organisms/`: 26/26 organisms have `.test.jsx` coverage.
+- Remaining untested modules: `src/main.jsx` (bootstrap entry), `src/config/firebase.js`, `src/config/i18n.js`, `src/store/index.js`.
 
 ---
 
