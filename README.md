@@ -1,119 +1,110 @@
-# 💸 Budget Manager - Portfolio Project
+# Budget Manager
 
 ![Tests and Linting](https://github.com/lukasmatusiewicz/budget-manager/actions/workflows/test.yml/badge.svg)
-![Coverage](https://img.shields.io/badge/coverage-96.1%25-brightgreen)
 
-A comprehensive personal finance tracking application built with **React 19** and **Vite**. This project demonstrates advanced front-end engineering practices, clean architecture using **Atomic Design**, and a high-performance "premium" user experience.
-
----
-
-## 🔗 Live Demo
-
-You can experience the live application here:
-**[Budget Manager Hosted on Firebase](https://budget-manager-e11d2.web.app/)**
+A personal finance tracking web application built with **React 19**, **Vite**, **Redux Toolkit**, and **Firebase** (Authentication, Realtime Database, and Hosting).
 
 ---
 
-## 🚀 Key Features
+## Live Demo
 
-- **📊 Dynamic Dashboard:** Real-time summary of balance, monthly income, and expenses with **Skeleton Screen** loaders for perceived performance.
-- **🔍 Advanced Filtering:** Powerful search bar and multi-select filters for date ranges, categories, and price brackets in the transaction history.
-- **📥 Data Portability:** Ability to export transaction history to **CSV** and **JSON** formats for external analysis.
-- **📈 Advanced Analytics:** Data-driven insights powered by **Recharts**, including category breakdowns, savings rates, and daily spending trends.
-- **🎨 Premium UI & Animations:** Fluid view transitions and modal appearances powered by **Framer Motion**, featuring mesh gradients and glassmorphism.
-- **🌍 Internationalization (i18n):** Full support for multiple languages (**English, Polish, German, French**) using **i18next**.
-- **🌓 Dynamic Theming Engine:** Beyond Light/Dark mode, users can customize the UI with a **Dynamic Accent Color** picker.
-- **🔒 Firebase Cloud Sync:** Secure user authentication and real-time data synchronization with **Firebase Realtime Database**.
-- **♿ Accessibility Focus:** Customizable UI settings, including high contrast, dynamic font size scaling, and reduced motion support.
+- **[Budget Manager on Firebase Hosting](https://budget-manager-e11d2.web.app/)**
 
 ---
 
-## 🛠️ Tech Stack & Skills
+## Key Features
 
-### **Core Frontend**
-- **React 19:** Functional components, Hooks (`useMemo`, `useCallback`, `useEffect`), and modern React patterns.
-- **Vite:** Blazing fast build tool and HMR.
-- **Redux Toolkit:** Centralized state management with Slices and asynchronous thunks for Firebase sync.
-- **Framer Motion:** High-performance animations for a premium feel and accessible motion handling.
-- **React Router v7:** Modern client-side routing with animated transitions.
-
-### **Testing & QA**
-- **Vitest:** Modern testing framework with built-in coverage reporting.
-- **React Testing Library:** User-centric testing for UI components.
-- **GitHub Actions:** Automated CI/CD using **Node.js 24** for linting, testing, and coverage analysis.
-
-### **Backend & Infrastructure**
-- **Firebase Auth:** Secure login, registration, and session persistence.
-- **Firebase Realtime Database:** NoSQL cloud database for real-time data persistence.
-
-### **UI & Visualization**
-- **Vanilla CSS:** Modular styling following **Atomic Design**, utilizing CSS Variables for dynamic accent colors and theme consistency.
-- **Recharts:** Interactive and responsive data visualization (Pie, Area, Line, and Bar Charts).
-- **Glassmorphism:** Modern UI design with blurred surfaces and layered mesh gradients.
+- **Dashboard:** Displays net balance, monthly income, expenses, budget-limit warnings, recent activity, and skeleton loading states.
+- **Transactions & Filtering:** Add/remove transactions, search by description, and filter by date range, min/max amount, and categories.
+- **CSV & JSON Export:** Export filtered transactions to CSV (RFC 4180 quoting with formula-injection neutralization) or JSON.
+- **Analytics Views:** Category breakdowns, daily/monthly spending trends, income vs. expense, savings rate, and top merchants rendered with **Recharts**.
+- **Internationalization (i18n):** Bundled translations for English (`en`), Polish (`pl`), German (`de`), and French (`fr`) via **i18next**.
+- **Theming & Accessibility:** Light/dark mode, accent color selection, high-contrast mode, font-size scaling (`13px` / `15px` / `17px`), and reduced-motion support.
+- **Cloud Sync:** Email/password authentication with debounced (`300ms`) per-user synchronization to Firebase Realtime Database.
 
 ---
 
-## 🏗️ Architectural Excellence
+## Tech Stack
 
-- **Atomic Design Methodology:** Components are organized into Atoms, Molecules, and Organisms to ensure maximum reusability and maintainability.
-- **Clean Code & Patterns:** Strict adherence to SOLID principles, custom hooks for logic abstraction, and modular state management.
-- **Responsive Architecture:** A mobile-first approach ensuring a seamless experience across all device sizes.
-- **State-Driven Styling:** UI effects (font size, accessibility, accent colors) are managed via a unified Redux-to-CSS-Variable pipeline.
-
----
-
-## 🧪 Quality Assurance & Testing
-
-The project maintains high reliability through a comprehensive suite of unit and integration tests. The testing strategy focuses on:
-
-- **Component Integrity:** Verifying that UI components (Atoms and Molecules) render correctly and handle user interactions as expected.
-- **State Logic:** Ensuring that Redux actions and slices correctly manage transaction data and UI states.
-- **CI/CD Integration:** Automated reports on Pull Requests provide detailed coverage statistics and linting results, ensuring no regressions are introduced.
+- **Frontend:** React 19, Vite 8, Redux Toolkit, React Router v7, Framer Motion, Recharts, i18next, Vanilla CSS with CSS custom properties
+- **Backend / Hosting:** Firebase Authentication, Firebase Realtime Database, Firebase Hosting
+- **Testing & Tooling:** Vitest, React Testing Library, `@vitest/coverage-v8`, ESLint 9, GitHub Actions (Node.js 24)
 
 ---
 
-## ⚠️ Important Note
-This application was developed as a **portfolio project** to showcase software engineering skills, architectural knowledge, and a commitment to building high-quality, accessible user experiences. It is intended for demonstration purposes only.
+## Architecture Overview
+
+- **Component Structure:** UI components are organized under `src/components/` into `atoms/`, `molecules/`, and `organisms/`, composed by page-level views in `src/views/`.
+- **State & Sync Pipeline:** Redux slices (`auth`, `transactions`, `theme`, `accessibility`) hold client state. `useAuth` hydrates user data from RTDB on sign-in, `useFirebaseSync` persists changes via atomic `update()` calls, and `useUIEffects` applies theme/accessibility classes and CSS variables to `<html>`.
 
 ---
 
-## 🚦 Getting Started
+## Quality Assurance & Testing
 
-To run this project locally, clone the repository and follow these steps:
+Unit and component tests are written with Vitest and React Testing Library using `jsdom` and mocked Firebase/Recharts boundaries where appropriate.
 
-1. **Install Dependencies:**
+Latest verified run (`npm run test:coverage`):
+- **Test Suites:** 53 passed (`53` files)
+- **Tests:** 194 passed (`194` assertions/cases)
+- **V8 Coverage (`src/**/*.{js,jsx}` excluding tests and `src/main.jsx`):**
+  - **Statements:** `92.08%`
+  - **Branches:** `81.73%`
+  - **Functions:** `86.95%`
+  - **Lines:** `93.23%`
+
+CI workflows in `.github/workflows/test.yml` run `npm run lint`, `npm run test:coverage`, and `npm run build` on pushes and pull requests to `main`.
+
+---
+
+## Demo Scope & Known Limitations
+
+- **Portfolio / Demo Application:** This repository is a demonstration project and is not intended as a production financial product or accounting system.
+- **RTDB Rules Verification:** `database.rules.json` is versioned in the repository and defines per-user `auth.uid` isolation and validation rules, but it is validated as JSON rather than tested against a live Firebase Emulator in CI.
+- **Client-Side Analytics:** All totals, recurring approximations, and chart aggregations are computed client-side in Redux selectors from the loaded user dataset.
+
+---
+
+## Privacy & Data Controls
+
+- **Authentication & Cloud Storage:** User data is stored in Firebase Realtime Database under `users/$uid` (transactions, preferences, budget limits, recurring items, theme, accessibility, and onboarding state) and associated with a Firebase Auth account.
+- **Local Browser Cache:** Authenticated user metadata is cached in `localStorage` (`user` key) and cleared on logout.
+- **Exports:** CSV and JSON exports are generated client-side from filtered transactions; CSV cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` are prefixed with `'` to mitigate spreadsheet formula injection.
+- **Data Deletion:** Users can clear transaction history in Settings (`DangerZone`) or permanently delete both their RTDB user node (`users/$uid`) and Firebase Auth account after password re-authentication.
+- **Legal Page:** The `/legal` view displays neutral demo maintainer placeholders (`demo@example.com`).
+
+---
+
+## Getting Started
+
+1. **Install dependencies:**
    ```bash
    npm install
    ```
 
-2. **Environment Setup:**
-   Create a `.env` file in the root directory and add your Firebase configuration:
-   ```env
-   VITE_FIREBASE_API_KEY=your_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain
-   VITE_FIREBASE_DATABASE_URL=your_database_url
-   VITE_FIREBASE_PROJECT_ID=your_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-   VITE_FIREBASE_APP_ID=your_app_id
-   ```
-
-3. **Run Development Server:**
+2. **Configure environment variables:**
+   Copy the example environment template and fill in your Firebase project values:
    ```bash
+   cp .env.example .env
+   ```
+   Required keys: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`.
+
+3. **Available scripts:**
+   ```bash
+   # Start local development server
    npm run dev
-   ```
 
-4. **Quality Assurance (Tests & Linting):**
-   Execute the full test suite and check for code quality:
-   ```bash
-   # Run all unit and integration tests
+   # Run ESLint
+   npm run lint
+
+   # Run unit/component tests
    npm test
 
-   # Run ESLint to verify code standards
-   npm run lint
-   ```
+   # Run tests with V8 coverage report
+   npm run test:coverage
 
-5. **Build for Production:**
-   ```bash
+   # Build production bundle
    npm run build
+
+   # Preview production build locally
+   npm run preview
    ```
